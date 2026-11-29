@@ -11,7 +11,7 @@ Source compiled against a cached Recruits 1.15.2 development JAR and Forge
 AutoRenamingTool 2.0.3. Its declared minimum Forge version is 47.4.10, matching
 the supplied Recruits source build.
 
-The dependency-free suites pass eleven assignment-policy checks, ten arrival checks,
+The dependency-free suites include eleven assignment-policy checks, ten arrival checks,
 and seven palette checks.
 The persistence suite now covers twelve NBT and group-isolation cases, but
 the current 0.2.1 changes still require a full dependency-backed build and in-game
