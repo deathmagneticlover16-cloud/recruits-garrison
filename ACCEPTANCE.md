@@ -30,6 +30,6 @@ unreachable posts; group rename/split/merge; empty-group UI; coexistence with Wo
 and the actual RTS camera addon.
 
 
-0.2.0 retest: Fill Positions without a follow-up order; exact post arrival on positive
+0.2.1 retest: Fill Positions without a follow-up order; exact post arrival on positive
 and negative coordinates; garrison group icons become tinted shields in both views
 appear in both group views; Remove Garrison releases troops and preserves the native group.

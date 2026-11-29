@@ -1,3 +1,10 @@
+# 0.2.1
+
+- Keeps recruits moving toward the exact post center until their full horizontal
+  footprint is inside the saved garrison slot.
+- Expands occupation recognition from a 0.25-block center radius to nearly the full
+  marked block while retaining a small edge margin and strict feet-height check.
+
 # 0.2.0
 
 - Renames the mod to **Recruits: Garrison** while retaining the `garrison` mod ID

@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 [[mods]]
 modId="garrison"
-version="0.2.0"
+version="0.2.1"
 displayName="Recruits: Garrison"
 logoFile="assets/garrison/textures/gui/castle.png"
 description='''Persistent defensive posts and reserves for native Recruits groups.'''

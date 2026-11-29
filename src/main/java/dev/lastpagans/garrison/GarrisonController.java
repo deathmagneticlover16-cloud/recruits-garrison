@@ -58,7 +58,7 @@ public final class GarrisonController {
     public static boolean awayFromPost(AbstractRecruitEntity r) {
         GarrisonData g = data(r);
         Post p = g == null ? null : g.assignments.get(r.getUUID());
-        return p != null && !PostMovement.reached(r, p);
+        return p != null && !PostMovement.fullyInside(r, p);
     }
     static AbstractRecruitEntity find(MinecraftServer server, UUID id) {
         for (ServerLevel level : server.getAllLevels()) {
