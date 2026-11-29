@@ -17,12 +17,19 @@ public final class PostMovement {
     public static boolean startPath(AbstractRecruitEntity r, GarrisonData.Post p) {
         // Recruits' double-coordinate overload truncates negative coordinates and
         // allows a one-node reach radius. Use the exact saved block and zero radius.
+        if (!r.level().hasChunkAt(p.position) || !r.level().getWorldBorder().isWithinBounds(p.position)
+                || p.position.getY() < r.level().getMinBuildHeight()
+                || p.position.getY() >= r.level().getMaxBuildHeight()) return false;
         return r.getNavigation().moveTo(r.getNavigation().createPath(p.position, 0), r.moveSpeed);
     }
     public static GarrisonData.Post activePost(AbstractRecruitEntity r) {
         GarrisonData g = GarrisonController.data(r);
-        GarrisonData.Post p = g == null || !g.deployed ? null : g.assignments.get(r.getUUID());
-        return p != null && p.active && p.dimension.equals(r.level().dimension().location()) ? p : null;
+        if (g == null) return null;
+        GarrisonStore store = GarrisonStore.get(r.getServer());
+        synchronized (store) {
+            GarrisonData.Post p = store.groups.get(g.group) != g || !g.deployed ? null : g.assignments.get(r.getUUID());
+            return p != null && p.active && p.dimension.equals(r.level().dimension().location()) ? p : null;
+        }
     }
     public static void tick(AbstractRecruitEntity r, GarrisonData.Post p) {
         // Keep approaching after the broader occupation check succeeds. This makes

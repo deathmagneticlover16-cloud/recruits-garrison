@@ -24,7 +24,7 @@ public final class GarrisonCategory implements ICommandCategory {
         boolean single = selected.size() == 1 && garrisons.size() == 1;
         int left = x - 53, right = x + 53, top = y - 62;
         button(screen, left, top, "Make Garrison", "Designate exactly one selected normal group as a garrison.",
-                selected.size() == 1 && garrisons.isEmpty(), () -> GarrisonClient.send(CONVERT, selected, true));
+                selected.size() == 1 && garrisons.isEmpty(), () -> GarrisonClient.send(CONVERT, selected, false));
         button(screen, right, top, "Type: " + GarrisonClient.type, "Cycle the type for the next defensive post.", single, () -> {
             GarrisonClient.type = PostType.values()[(GarrisonClient.type.ordinal() + 1) % PostType.values().length];
             screen.setTightFormation(CommandScreen.tightFormation);
@@ -34,7 +34,7 @@ public final class GarrisonCategory implements ICommandCategory {
         button(screen, right, top + 21, "Remove Position", "Right-click the floor below a saved post to remove it.", single,
                 () -> GarrisonClient.begin(garrisons.get(0), true));
         wideButton(screen, x, top + 42, "Fill Positions", "Fills any empty spot with an available compatible recruit.", !garrisons.isEmpty(),
-                () -> GarrisonClient.send(FILL, garrisons, true));
+                () -> GarrisonClient.send(FILL, garrisons, false));
         button(screen, left, top + 63, "Auto Fill: " + state(garrisons, g -> g.autoFill), "Automatic replacements while deployed with Hold Posts enabled.", !garrisons.isEmpty(),
                 () -> GarrisonClient.send(AUTO, garrisons, !all(garrisons, g -> g.autoFill)));
         button(screen, right, top + 63, "Hold Posts: " + state(garrisons, g -> g.holdPosts), "ON: assigned defenders ignore relocation. Firing, shields and targets remain native. OFF: release everyone, retaining assignments.", !garrisons.isEmpty(),

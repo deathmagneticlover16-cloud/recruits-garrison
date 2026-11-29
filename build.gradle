@@ -4,7 +4,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'java'
-version = '0.2.1'
+version = '0.3.0'
 group = 'dev.lastpagans.garrison'
 base { archivesName = 'recruits-garrison-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -52,3 +52,15 @@ tasks.register('paletteTest', JavaExec) {
     mainClass = 'dev.lastpagans.garrison.GarrisonPaletteTest'
 }
 check.dependsOn paletteTest
+tasks.register('requestLimiterTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.lastpagans.garrison.RequestLimiterTest'
+}
+check.dependsOn requestLimiterTest
+tasks.register('requestValidationTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.lastpagans.garrison.RequestValidationTest'
+}
+check.dependsOn requestValidationTest

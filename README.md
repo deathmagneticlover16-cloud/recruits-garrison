@@ -1,4 +1,4 @@
-# Recruits: Garrison 0.2.1 — experimental V1
+# Recruits: Garrison 0.3.0 — experimental V1
 
 Forge 1.20.1 addon for Villager Recruits 1.15.2. Install the runtime JAR on both
 client and server alongside Recruits. Workers is an architectural reference;
@@ -11,15 +11,14 @@ Source compiled against a cached Recruits 1.15.2 development JAR and Forge
 AutoRenamingTool 2.0.3. Its declared minimum Forge version is 47.4.10, matching
 the supplied Recruits source build.
 
-The dependency-free suites include eleven assignment-policy checks, ten arrival checks,
-and seven palette checks.
-The persistence suite now covers twelve NBT and group-isolation cases, but
-the current 0.2.1 changes still require a full dependency-backed build and in-game
+The test suites include eleven assignment-policy checks, ten arrival checks,
+seven palette checks, fifteen persistence checks, seventeen request-throttling checks,
+and ten request-shape checks.
+The current 0.3.0 changes still require a full dependency-backed build and in-game
 acceptance test. No Minecraft client or dedicated server was launched here.
 
-This environment could not resolve Gradle's distribution host, and the required
-production Recruits JAR is deliberately not bundled. Build normally with the included
-Gradle project and that dependency before release.
+The required production Recruits JAR is deliberately not bundled. Build normally with
+the included checksum-pinned Gradle project and that dependency before release.
 
 ## Using it
 
@@ -81,7 +80,7 @@ Put your existing **production Recruits 1.15.2 JAR** in `libs/`, named exactly
 ```
 
 `check` runs the assignment and persistence test mains. Runtime output is
-`build/libs/recruits-garrison-1.20.1-0.2.1.jar`.
+`build/libs/recruits-garrison-1.20.1-0.3.0.jar`.
 Do not install a `-dev.jar` in Minecraft.
 
 See `ACCEPTANCE.md` for the required in-game checklist and `INTEGRATION.md` for

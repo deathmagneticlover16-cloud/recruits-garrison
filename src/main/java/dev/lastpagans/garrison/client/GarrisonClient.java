@@ -28,7 +28,10 @@ public final class GarrisonClient {
         event.enqueueWork(() -> {
             GarrisonNetwork.clientReceiver = packet -> {
                 if (packet.data() == null || packet.data().isEmpty()) DATA.remove(packet.group());
-                else DATA.put(packet.group(), GarrisonData.load(packet.data()));
+                else try {
+                    GarrisonData loaded = GarrisonData.load(packet.data());
+                    if (loaded.group.equals(packet.group())) DATA.put(packet.group(), loaded);
+                } catch (RuntimeException malformed) { DATA.remove(packet.group()); }
                 Minecraft mc = Minecraft.getInstance();
                 // Public native setter rebuilds its controls, preserving group/category selection.
                 if (mc.screen instanceof CommandScreen screen) screen.setTightFormation(CommandScreen.tightFormation);
@@ -40,17 +43,20 @@ public final class GarrisonClient {
     }
     public static void refresh(List<UUID> groups) {
         long now = System.currentTimeMillis();
-        List<UUID> stale = groups.stream().filter(id -> now - requested.getOrDefault(id, 0L) > 2000).limit(32).toList();
+        List<UUID> stale = groups.stream().filter(id -> now - requested.getOrDefault(id, 0L) > 5000).limit(32).toList();
         if (stale.isEmpty()) return;
         stale.forEach(id -> requested.put(id, now));
         send(GarrisonNetwork.Action.SYNC, stale, false);
     }
     public static void send(GarrisonNetwork.Action action, List<UUID> groups, boolean enabled) {
-        if (!groups.isEmpty()) GarrisonNetwork.CHANNEL.sendToServer(new GarrisonNetwork.Request(action, groups, BlockPos.ZERO, type, enabled, GarrisonData.DEFAULT_COLOR));
+        if (!groups.isEmpty()) GarrisonNetwork.CHANNEL.sendToServer(new GarrisonNetwork.Request(
+                action, groups, BlockPos.ZERO, PostType.ANY,
+                (action == GarrisonNetwork.Action.AUTO || action == GarrisonNetwork.Action.HOLD) && enabled,
+                GarrisonData.DEFAULT_COLOR));
     }
     public static void setColor(UUID group, int color) {
         if (GarrisonPalette.valid(color)) GarrisonNetwork.CHANNEL.sendToServer(new GarrisonNetwork.Request(
-                GarrisonNetwork.Action.SET_COLOR, List.of(group), BlockPos.ZERO, type, false, color));
+                GarrisonNetwork.Action.SET_COLOR, List.of(group), BlockPos.ZERO, PostType.ANY, false, color));
     }
     public static void begin(UUID group, boolean remove) {
         editing = group; removing = remove; show = true;
@@ -66,7 +72,7 @@ public final class GarrisonClient {
         HitResult hit = mc.player.pick(64, 1, false);
         if (!(hit instanceof BlockHitResult block) || hit.getType() != HitResult.Type.BLOCK) return;
         GarrisonNetwork.CHANNEL.sendToServer(new GarrisonNetwork.Request(removing ? GarrisonNetwork.Action.REMOVE : GarrisonNetwork.Action.ADD,
-                List.of(editing), block.getBlockPos(), type, false, GarrisonData.DEFAULT_COLOR));
+                List.of(editing), block.getBlockPos(), removing ? PostType.ANY : type, false, GarrisonData.DEFAULT_COLOR));
         editing = null;
     }
     @SubscribeEvent public void key(InputEvent.Key event) {

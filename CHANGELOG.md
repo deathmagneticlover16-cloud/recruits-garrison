@@ -1,3 +1,21 @@
+# 0.3.0
+
+- Makes all serverbound actions all-or-nothing and revalidates native group ownership
+  from the authenticated sender before touching garrison state.
+- Adds strict packet-shape validation, bounded enum/list decoding, per-action request
+  budgets, per-group synchronization replay protection and rate-limited rejection logs;
+  the obsolete hidden `MAN` action is no longer accepted.
+- Avoids dirty saves and redundant synchronization for no-op requests, and prevents
+  path creation from loading unavailable or out-of-bounds chunks.
+- Serializes compound garrison mutations for parallel entity-tick environments and
+  rolls back assignments when Recruits deployment integration fails.
+- Preserves plans when the native group manager is temporarily unavailable. Malformed
+  saved entries are isolated and logged; unknown future schemas stop loading instead
+  of being overwritten with empty defaults.
+- Replaces the unverified wrapper binary and older launch scripts with Gradle's
+  published 8.8 wrapper files, and pins the Gradle 8.8 distribution SHA-256 checksum.
+- Network protocol changes from 3 to 4. Install 0.3.0 on both client and server.
+
 # 0.2.1
 
 - Keeps recruits moving toward the exact post center until their full horizontal

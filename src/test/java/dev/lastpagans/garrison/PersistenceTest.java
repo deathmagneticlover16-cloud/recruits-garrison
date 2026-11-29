@@ -3,6 +3,8 @@ package dev.lastpagans.garrison;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
 public final class PersistenceTest {
@@ -33,6 +35,22 @@ public final class PersistenceTest {
         check(loaded.groups.get(group).posts.isEmpty() && loaded.groups.get(group).assignments.isEmpty()
                 && !loaded.groups.get(group).deployed, "Remove all positions clears only the selected plan");
         check(loaded.groups.get(second).posts.isEmpty() && loaded.groups.containsKey(second), "Remove all positions leaves other groups intact");
+        CompoundTag malformedPlan = g.save();
+        ListTag malformedPosts = malformedPlan.getList("Posts", Tag.TAG_COMPOUND);
+        CompoundTag broken = new CompoundTag(); broken.putUUID("Id", UUID.randomUUID());
+        broken.putString("Dimension", "not a resource location"); broken.putLong("Position", BlockPos.ZERO.asLong());
+        broken.putString("Type", "ANY"); malformedPosts.add(broken);
+        check(GarrisonData.load(malformedPlan).posts.size() == 1, "Malformed post does not destroy valid posts");
+        CompoundTag recoverable = g.save(); CompoundTag savedPost = recoverable.getList("Posts", Tag.TAG_COMPOUND).getCompound(0);
+        savedPost.putString("Type", "REMOVED_BY_FUTURE_VERSION"); savedPost.putString("State", "INVALID");
+        savedPost.putFloat("Facing", Float.NaN);
+        GarrisonData recovered = GarrisonData.load(recoverable);
+        check(recovered.posts.get(0).type == PostType.ANY && recovered.posts.get(0).state == GarrisonData.State.VACANT
+                && recovered.posts.get(0).facing == 0, "Recoverable post fields use safe values");
+        CompoundTag future = store.save(new CompoundTag()); future.putInt("Schema", 999);
+        boolean futureRejected = false;
+        try { GarrisonStore.load(future); } catch (IllegalStateException expected) { futureRejected = true; }
+        check(futureRejected, "Unknown future schema is not overwritten as empty data");
         System.out.println("PASS: " + checks + " persistence checks");
     }
 }
